@@ -1,0 +1,233 @@
+<div class="row g-4">
+  <!-- Breadcrumb e Cabeçalho -->
+  <div class="col-12">
+    <nav aria-label="breadcrumb" class="mb-2">
+      <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a routerLink="/clientes" class="text-decoration-none">Clientes</a></li>
+        <li class="breadcrumb-item active" aria-current="page">
+          {{ isEditing ? 'Editar Cliente #' + selectedPessoaId : 'Novo Cadastro' }}
+        </li>
+      </ol>
+    </nav>
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 pb-3 border-bottom">
+      <div>
+        <h2 class="h3 fw-bold text-dark mb-1">
+          <i class="bi text-primary me-2" [ngClass]="isEditing ? 'bi-pencil-square' : 'bi-person-plus-fill'"></i>
+          {{ isEditing ? 'Editar Cliente #' + selectedPessoaId : 'Cadastrar Novo Cliente' }}
+        </h2>
+        <p class="text-muted mb-0">Preencha os dados cadastrais, informações de contato e endereço residencial.</p>
+      </div>
+      <a routerLink="/clientes" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+        <i class="bi bi-arrow-left"></i>
+        <span>Voltar para Clientes</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Alerta de Erro -->
+  <div class="col-12" *ngIf="errorMessage">
+    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center shadow-sm" role="alert">
+      <i class="bi bi-exclamation-triangle-fill fs-5 me-2"></i>
+      <div>{{ errorMessage }}</div>
+      <button type="button" class="btn-close ms-auto" (click)="errorMessage = null" aria-label="Close"></button>
+    </div>
+  </div>
+
+  <!-- Formulário Principal em 2 Cards -->
+  <div class="col-12">
+    <form [formGroup]="pessoaForm" (ngSubmit)="savePessoa()">
+      <div class="row g-4">
+        <!-- Card 1: Dados Pessoais e Contato -->
+        <div class="col-lg-6">
+          <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white py-3 border-bottom">
+              <h5 class="card-title mb-0 fw-semibold text-primary d-flex align-items-center gap-2">
+                <i class="bi bi-person-vcard"></i>
+                <span>Dados Pessoais e Contato</span>
+              </h5>
+            </div>
+            <div class="card-body p-4">
+              <div class="mb-3">
+                <label for="nome" class="form-label fw-medium">Nome Completo <span class="text-danger">*</span></label>
+                <input type="text" id="nome" formControlName="nome" class="form-control"
+                       placeholder="Ex: Maria da Silva"
+                       [class.is-invalid]="isInvalid('nome')">
+                <div *ngIf="isInvalid('nome')" class="invalid-feedback">
+                  O nome completo é obrigatório.
+                </div>
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                  <label for="cpf" class="form-label fw-medium">CPF <span class="text-danger">*</span></label>
+                  <input type="text" id="cpf" formControlName="cpf" class="form-control"
+                         placeholder="000.000.000-00"
+                         [class.is-invalid]="isInvalid('cpf')">
+                  <div *ngIf="isInvalid('cpf')" class="invalid-feedback">
+                    CPF inválido (000.000.000-00).
+                  </div>
+                </div>
+                <div class="col-sm-6">
+                  <label for="rg" class="form-label fw-medium">RG <span class="text-danger">*</span></label>
+                  <input type="text" id="rg" formControlName="rg" class="form-control"
+                         placeholder="00.000.000-0"
+                         [class.is-invalid]="isInvalid('rg')">
+                  <div *ngIf="isInvalid('rg')" class="invalid-feedback">
+                    RG é obrigatório.
+                  </div>
+                </div>
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                  <label for="dataNascimento" class="form-label fw-medium">Data de Nascimento <span class="text-danger">*</span></label>
+                  <input type="date" id="dataNascimento" formControlName="dataNascimento" class="form-control"
+                         [class.is-invalid]="isInvalid('dataNascimento')">
+                  <div *ngIf="isInvalid('dataNascimento')" class="invalid-feedback">
+                    Data de nascimento obrigatória.
+                  </div>
+                </div>
+                <div class="col-sm-6">
+                  <label for="celular" class="form-label fw-medium">Celular / WhatsApp <span class="text-danger">*</span></label>
+                  <input type="text" id="celular" formControlName="celular" class="form-control"
+                         placeholder="11999998888"
+                         [class.is-invalid]="isInvalid('celular')">
+                  <div *ngIf="isInvalid('celular')" class="invalid-feedback">
+                    10 ou 11 dígitos numéricos com DDD.
+                  </div>
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <label for="email" class="form-label fw-medium">E-mail <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted"><i class="bi bi-envelope"></i></span>
+                  <input type="email" id="email" formControlName="email" class="form-control"
+                         placeholder="cliente@exemplo.com"
+                         [class.is-invalid]="isInvalid('email')">
+                </div>
+                <div *ngIf="isInvalid('email')" class="invalid-feedback d-block">
+                  Informe um endereço de e-mail válido.
+                </div>
+              </div>
+
+              <div class="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center">
+                <div>
+                  <label class="form-check-label fw-semibold text-dark d-block" for="ativo">Status do Cadastro</label>
+                  <small class="text-muted">Define se o cliente está apto para novas operações de crédito.</small>
+                </div>
+                <div class="form-check form-switch m-0">
+                  <input class="form-check-input fs-4" type="checkbox" id="ativo" formControlName="ativo">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Endereço Residencial -->
+        <div class="col-lg-6">
+          <div class="card shadow-sm border-0 h-100" formGroupName="endereco">
+            <div class="card-header bg-white py-3 border-bottom">
+              <h5 class="card-title mb-0 fw-semibold text-primary d-flex align-items-center gap-2">
+                <i class="bi bi-geo-alt"></i>
+                <span>Endereço Residencial</span>
+              </h5>
+            </div>
+            <div class="card-body p-4">
+              <div class="row g-3 mb-3">
+                <div class="col-sm-4">
+                  <label for="cep" class="form-label fw-medium">CEP <span class="text-danger">*</span></label>
+                  <input type="text" id="cep" formControlName="cep" class="form-control"
+                         placeholder="00000-000"
+                         [class.is-invalid]="isInvalid('cep', enderecoFormGroup)">
+                  <div *ngIf="isInvalid('cep', enderecoFormGroup)" class="invalid-feedback">
+                    Formato: 00000-000.
+                  </div>
+                </div>
+                <div class="col-sm-8">
+                  <label for="logradouro" class="form-label fw-medium">Logradouro / Rua <span class="text-danger">*</span></label>
+                  <input type="text" id="logradouro" formControlName="logradouro" class="form-control"
+                         placeholder="Rua, Avenida, Alameda..."
+                         [class.is-invalid]="isInvalid('logradouro', enderecoFormGroup)">
+                  <div *ngIf="isInvalid('logradouro', enderecoFormGroup)" class="invalid-feedback">
+                    Logradouro obrigatório.
+                  </div>
+                </div>
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-sm-4">
+                  <label for="numero" class="form-label fw-medium">Número <span class="text-danger">*</span></label>
+                  <input type="text" id="numero" formControlName="numero" class="form-control"
+                         placeholder="123"
+                         [class.is-invalid]="isInvalid('numero', enderecoFormGroup)">
+                  <div *ngIf="isInvalid('numero', enderecoFormGroup)" class="invalid-feedback">
+                    Número obrigatório.
+                  </div>
+                </div>
+                <div class="col-sm-8">
+                  <label for="complemento" class="form-label fw-medium">Complemento <span class="text-muted small">(opcional)</span></label>
+                  <input type="text" id="complemento" formControlName="complemento" class="form-control"
+                         placeholder="Apto, Bloco, Sala...">
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="bairro" class="form-label fw-medium">Bairro <span class="text-danger">*</span></label>
+                <input type="text" id="bairro" formControlName="bairro" class="form-control"
+                       placeholder="Bairro"
+                       [class.is-invalid]="isInvalid('bairro', enderecoFormGroup)">
+                <div *ngIf="isInvalid('bairro', enderecoFormGroup)" class="invalid-feedback">
+                  Bairro obrigatório.
+                </div>
+              </div>
+
+              <div class="row g-3">
+                <div class="col-sm-8">
+                  <label for="cidade" class="form-label fw-medium">Cidade <span class="text-danger">*</span></label>
+                  <input type="text" id="cidade" formControlName="cidade" class="form-control"
+                         placeholder="Cidade"
+                         [class.is-invalid]="isInvalid('cidade', enderecoFormGroup)">
+                  <div *ngIf="isInvalid('cidade', enderecoFormGroup)" class="invalid-feedback">
+                    Cidade obrigatória.
+                  </div>
+                </div>
+                <div class="col-sm-4">
+                  <label for="estado" class="form-label fw-medium">UF <span class="text-danger">*</span></label>
+                  <select id="estado" formControlName="estado" class="form-select"
+                          [class.is-invalid]="isInvalid('estado', enderecoFormGroup)">
+                    <option value="" disabled>UF</option>
+                    <option *ngFor="let uf of estadosBrasileiros" [value]="uf">{{ uf }}</option>
+                  </select>
+                  <div *ngIf="isInvalid('estado', enderecoFormGroup)" class="invalid-feedback">
+                    Selecione a UF.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de Ações -->
+      <div class="card shadow-sm border-0 mt-4">
+        <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2 py-3 px-4">
+          <span class="text-muted small"><span class="text-danger">*</span> Campos obrigatórios para cadastro</span>
+          <div class="d-flex flex-wrap gap-2">
+            <a routerLink="/clientes" class="btn btn-outline-secondary px-4">
+              Cancelar
+            </a>
+            <button type="button" class="btn btn-light border px-4" (click)="limparFormulario()">
+              {{ isEditing ? 'Restaurar' : 'Limpar' }}
+            </button>
+            <button type="submit" class="btn btn-primary px-4 d-flex align-items-center gap-2 fw-semibold">
+              <i class="bi bi-check-lg"></i>
+              <span>{{ isEditing ? 'Atualizar Cadastro' : 'Salvar Cadastro' }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

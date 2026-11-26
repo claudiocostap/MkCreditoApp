@@ -1,0 +1,205 @@
+<div class="row g-4">
+  <!-- Cabeçalho da Página -->
+  <div class="col-12 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 pb-3 border-bottom">
+    <div>
+      <h2 class="h3 fw-bold text-dark mb-1">
+        <i class="bi bi-people-fill text-primary me-2"></i>Base de Clientes
+      </h2>
+      <p class="text-muted mb-0">Consulte cadastros, documentos, contatos e endereços dos clientes registrados.</p>
+    </div>
+    <a routerLink="/clientes/novo" class="btn btn-primary d-inline-flex align-items-center gap-2 px-4 py-2 shadow-sm fw-semibold">
+      <i class="bi bi-person-plus-fill"></i>
+      <span>Novo Cliente</span>
+    </a>
+  </div>
+
+  <!-- Alertas -->
+  <div class="col-12" *ngIf="successMessage">
+    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center shadow-sm" role="alert">
+      <i class="bi bi-check-circle-fill fs-5 me-2"></i>
+      <div>{{ successMessage }}</div>
+      <button type="button" class="btn-close ms-auto" (click)="clearMessages()" aria-label="Close"></button>
+    </div>
+  </div>
+
+  <div class="col-12" *ngIf="errorMessage">
+    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center shadow-sm" role="alert">
+      <i class="bi bi-exclamation-triangle-fill fs-5 me-2"></i>
+      <div>{{ errorMessage }}</div>
+      <button type="button" class="btn-close ms-auto" (click)="clearMessages()" aria-label="Close"></button>
+    </div>
+  </div>
+
+  <!-- Cards de KPIs -->
+  <div class="col-12">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 kpi-card">
+          <div class="card-body d-flex align-items-center justify-content-between">
+            <div>
+              <span class="text-muted small fw-semibold text-uppercase">Total de Clientes</span>
+              <h4 class="fw-bold text-dark mt-1 mb-0">{{ totalClientes }}</h4>
+              <small class="text-muted">Cadastros na base</small>
+            </div>
+            <div class="kpi-icon bg-primary-subtle text-primary">
+              <i class="bi bi-people fs-4"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 kpi-card">
+          <div class="card-body d-flex align-items-center justify-content-between">
+            <div>
+              <span class="text-muted small fw-semibold text-uppercase">Clientes Ativos</span>
+              <h4 class="fw-bold text-success mt-1 mb-0">{{ clientesAtivos }}</h4>
+              <small class="text-muted">Aptos para análise</small>
+            </div>
+            <div class="kpi-icon bg-success-subtle text-success">
+              <i class="bi bi-person-check fs-4"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 kpi-card">
+          <div class="card-body d-flex align-items-center justify-content-between">
+            <div>
+              <span class="text-muted small fw-semibold text-uppercase">Cadastros Inativos</span>
+              <h4 class="fw-bold text-secondary mt-1 mb-0">{{ clientesInativos }}</h4>
+              <small class="text-muted">Bloqueados ou arquivados</small>
+            </div>
+            <div class="kpi-icon bg-secondary-subtle text-secondary">
+              <i class="bi bi-person-dash fs-4"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabela em Largura Total -->
+  <div class="col-12">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white py-3 border-bottom d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+        <div class="d-flex align-items-center gap-2">
+          <h5 class="card-title mb-0 fw-semibold text-dark">
+            <i class="bi bi-table text-primary me-1"></i> Clientes Cadastrados
+          </h5>
+          <span class="badge bg-secondary-subtle text-secondary border px-2 py-1">
+            {{ clientesFiltrados.length }} de {{ pessoas.length }}
+          </span>
+        </div>
+
+        <!-- Barra de Pesquisa e Filtro -->
+        <div class="d-flex flex-column flex-sm-row gap-2">
+          <div class="input-group input-group-sm" style="min-width: 280px;">
+            <span class="input-group-text bg-light border-end-0 text-muted">
+              <i class="bi bi-search"></i>
+            </span>
+            <input type="text" class="form-control border-start-0"
+                   placeholder="Buscar por Nome, CPF, E-mail ou Cidade..."
+                   [(ngModel)]="searchTerm">
+          </div>
+
+          <select class="form-select form-select-sm" style="min-width: 150px;" [(ngModel)]="statusFilter">
+            <option value="TODOS">Todos os Status</option>
+            <option value="ATIVO">Somente Ativos</option>
+            <option value="INATIVO">Somente Inativos</option>
+          </select>
+
+          <button *ngIf="searchTerm || statusFilter !== 'TODOS'"
+                  type="button"
+                  class="btn btn-sm btn-outline-secondary"
+                  (click)="limparFiltros()">
+            <i class="bi bi-x-lg"></i> Limpar
+          </button>
+        </div>
+      </div>
+
+      <div class="card-body p-0">
+        <div class="table-responsive" *ngIf="clientesFiltrados.length > 0; else emptyState">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light text-muted small text-uppercase">
+              <tr>
+                <th class="ps-4">Cliente</th>
+                <th>Documentos</th>
+                <th>Contato</th>
+                <th>Endereço Completo</th>
+                <th>Status</th>
+                <th class="text-end pe-4">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let p of clientesFiltrados">
+                <td class="ps-4">
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-circle bg-primary-subtle text-primary fw-bold">
+                      {{ getIniciais(p.nome) }}
+                    </div>
+                    <div>
+                      <div class="fw-semibold text-dark">{{ p.nome }}</div>
+                      <div class="text-muted small">
+                        <i class="bi bi-cake2 me-1"></i>{{ p.dataNascimento | date:'dd/MM/yyyy' }}
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="small fw-medium text-dark">CPF: {{ p.cpf }}</div>
+                  <div class="small text-muted">RG: {{ p.rg }}</div>
+                </td>
+                <td>
+                  <div class="small"><i class="bi bi-telephone text-primary me-1"></i>{{ p.celular }}</div>
+                  <div class="small text-muted"><i class="bi bi-envelope text-muted me-1"></i>{{ p.email }}</div>
+                </td>
+                <td>
+                  <div class="small fw-medium text-dark">
+                    {{ p.endereco.logradouro }}, {{ p.endereco.numero }}
+                    <span *ngIf="p.endereco.complemento"> - {{ p.endereco.complemento }}</span>
+                  </div>
+                  <div class="text-muted small">
+                    {{ p.endereco.bairro }} • {{ p.endereco.cidade }}/{{ p.endereco.estado }} • CEP {{ p.endereco.cep }}
+                  </div>
+                </td>
+                <td>
+                  <span class="badge rounded-pill" [ngClass]="p.ativo ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-secondary-subtle text-secondary border border-secondary-subtle'">
+                    <i class="bi me-1" [ngClass]="p.ativo ? 'bi-check-circle-fill' : 'bi-dash-circle-fill'"></i>
+                    {{ p.ativo ? 'Ativo' : 'Inativo' }}
+                  </span>
+                </td>
+                <td class="text-end pe-4">
+                  <div class="btn-group btn-group-sm">
+                    <a class="btn btn-outline-primary" title="Editar Cliente" [routerLink]="['/clientes/editar', p.id]">
+                      <i class="bi bi-pencil me-1"></i>Editar
+                    </a>
+                    <button class="btn btn-outline-danger" title="Excluir Cliente" (click)="deletePessoa(p.id!)">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <ng-template #emptyState>
+          <div class="text-center py-5">
+            <i class="bi bi-people text-muted display-4"></i>
+            <p class="text-muted mt-3 mb-2">
+              {{ pessoas.length === 0 ? 'Nenhum cliente cadastrado até o momento.' : 'Nenhum cliente encontrado com os filtros aplicados.' }}
+            </p>
+            <a *ngIf="pessoas.length === 0" routerLink="/clientes/novo" class="btn btn-sm btn-primary mt-2">
+              <i class="bi bi-person-plus me-1"></i>Cadastrar primeiro cliente
+            </a>
+            <button *ngIf="pessoas.length > 0" type="button" class="btn btn-sm btn-outline-secondary mt-2" (click)="limparFiltros()">
+              Limpar filtros
+            </button>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</div>

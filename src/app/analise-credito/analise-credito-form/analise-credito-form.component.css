@@ -1,0 +1,12 @@
+.letter-spacing {
+  letter-spacing: 0.06rem;
+}
+
+.simulation-card {
+  background: linear-gradient(145deg, #1b2538 0%, #101724 100%) !important;
+}
+
+.simulation-list .list-group-item {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}

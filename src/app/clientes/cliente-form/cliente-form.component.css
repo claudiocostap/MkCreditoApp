@@ -1,0 +1,9 @@
+.form-check-input:checked {
+  background-color: #198754;
+  border-color: #198754;
+}
+
+.card-header {
+  border-top-left-radius: 0.75rem;
+  border-top-right-radius: 0.75rem;
+}

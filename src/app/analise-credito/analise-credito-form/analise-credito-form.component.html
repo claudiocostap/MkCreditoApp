@@ -1,0 +1,211 @@
+<div class="row g-4">
+  <!-- Breadcrumb e Cabeçalho -->
+  <div class="col-12">
+    <nav aria-label="breadcrumb" class="mb-2">
+      <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a routerLink="/analise-credito" class="text-decoration-none">Análises de Crédito</a></li>
+        <li class="breadcrumb-item active" aria-current="page">
+          {{ isEditing ? 'Editar Proposta #' + selectedAnaliseId : 'Nova Análise' }}
+        </li>
+      </ol>
+    </nav>
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 pb-3 border-bottom">
+      <div>
+        <h2 class="h3 fw-bold text-dark mb-1">
+          <i class="bi text-primary me-2" [ngClass]="isEditing ? 'bi-pencil-square' : 'bi-calculator'"></i>
+          {{ isEditing ? 'Editar Análise de Crédito #' + selectedAnaliseId : 'Nova Análise de Crédito' }}
+        </h2>
+        <p class="text-muted mb-0">Preencha os parâmetros financeiros abaixo para simular e registrar a proposta.</p>
+      </div>
+      <a routerLink="/analise-credito" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+        <i class="bi bi-arrow-left"></i>
+        <span>Voltar para Listagem</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Alerta de Erro -->
+  <div class="col-12" *ngIf="errorMessage">
+    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center shadow-sm" role="alert">
+      <i class="bi bi-exclamation-triangle-fill fs-5 me-2"></i>
+      <div>{{ errorMessage }}</div>
+      <button type="button" class="btn-close ms-auto" (click)="errorMessage = null" aria-label="Close"></button>
+    </div>
+  </div>
+
+  <!-- Formulário Principal -->
+  <div class="col-lg-7">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <form [formGroup]="analiseForm" (ngSubmit)="saveAnalise()">
+          <!-- Seção 1: Identificação do Proponente -->
+          <div class="mb-4">
+            <h6 class="text-uppercase text-primary fw-bold small mb-3 pb-2 border-bottom">
+              <i class="bi bi-person-badge me-1"></i> Identificação do Proponente
+            </h6>
+
+            <div class="mb-3" *ngIf="clientes.length > 0">
+              <label for="clienteRapido" class="form-label fw-medium">Seleção Rápida de Cliente Cadastrado <span class="text-muted small">(opcional)</span></label>
+              <select id="clienteRapido" class="form-select" (change)="onClienteSelect($event)">
+                <option value="">-- Selecionar cliente para preencher CPF --</option>
+                <option *ngFor="let c of clientes" [value]="c.cpf">
+                  {{ c.nome }} ({{ c.cpf }})
+                </option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label for="cpf" class="form-label fw-medium">CPF do Cliente <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text bg-light text-muted"><i class="bi bi-person-vcard"></i></span>
+                <input type="text" id="cpf" formControlName="cpf" class="form-control"
+                       placeholder="000.000.000-00"
+                       [class.is-invalid]="isInvalid('cpf')">
+              </div>
+              <div *ngIf="isInvalid('cpf')" class="invalid-feedback d-block">
+                Informe um CPF válido no formato 000.000.000-00.
+              </div>
+            </div>
+          </div>
+
+          <!-- Seção 2: Parâmetros do Financiamento -->
+          <div class="mb-4">
+            <h6 class="text-uppercase text-primary fw-bold small mb-3 pb-2 border-bottom">
+              <i class="bi bi-sliders me-1"></i> Parâmetros do Financiamento
+            </h6>
+
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <label for="valorEntrada" class="form-label fw-medium">Valor de Entrada (R$) <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted">R$</span>
+                  <input type="number" id="valorEntrada" formControlName="valorEntrada" class="form-control"
+                         placeholder="0,00" min="0"
+                         [class.is-invalid]="isInvalid('valorEntrada')">
+                </div>
+                <div *ngIf="isInvalid('valorEntrada')" class="invalid-feedback d-block">
+                  Valor obrigatório (mín. 0).
+                </div>
+              </div>
+
+              <div class="col-sm-6">
+                <label for="valorFinanciado" class="form-label fw-medium">Valor Financiado (R$) <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted">R$</span>
+                  <input type="number" id="valorFinanciado" formControlName="valorFinanciado" class="form-control"
+                         placeholder="0,00" min="1"
+                         [class.is-invalid]="isInvalid('valorFinanciado')">
+                </div>
+                <div *ngIf="isInvalid('valorFinanciado')" class="invalid-feedback d-block">
+                  Valor obrigatório (mín. R$ 1,00).
+                </div>
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <label for="numeroParcelas" class="form-label fw-medium">Prazo em Parcelas <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted"><i class="bi bi-calendar3"></i></span>
+                  <select id="numeroParcelas" formControlName="numeroParcelas" class="form-select"
+                          [class.is-invalid]="isInvalid('numeroParcelas')">
+                    <option value="" disabled>Selecione o prazo...</option>
+                    <option [ngValue]="12">12 meses (1 ano)</option>
+                    <option [ngValue]="24">24 meses (2 anos)</option>
+                    <option [ngValue]="36">36 meses (3 anos)</option>
+                    <option [ngValue]="48">48 meses (4 anos)</option>
+                    <option [ngValue]="60">60 meses (5 anos)</option>
+                  </select>
+                </div>
+                <div *ngIf="isInvalid('numeroParcelas')" class="invalid-feedback d-block">
+                  Selecione o número de parcelas.
+                </div>
+              </div>
+
+              <div class="col-sm-6" *ngIf="isEditing">
+                <label for="status" class="form-label fw-medium">Status da Análise</label>
+                <select id="status" formControlName="status" class="form-select">
+                  <option value="Em Análise">Em Análise</option>
+                  <option value="Aprovado">Aprovado</option>
+                  <option value="Reprovado">Reprovado</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ações do Formulário -->
+          <div class="d-flex flex-wrap justify-content-end gap-2 pt-3 border-top">
+            <a routerLink="/analise-credito" class="btn btn-outline-secondary px-4">
+              Cancelar
+            </a>
+            <button type="button" class="btn btn-light border px-4" (click)="limparFormulario()">
+              {{ isEditing ? 'Restaurar' : 'Limpar' }}
+            </button>
+            <button type="submit" class="btn btn-primary px-4 d-flex align-items-center gap-2 fw-semibold">
+              <i class="bi bi-check-lg"></i>
+              <span>{{ isEditing ? 'Salvar Alterações' : 'Confirmar e Salvar Análise' }}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Painel Lateral: Resumo da Simulação Financeira -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm bg-dark text-white simulation-card h-100">
+      <div class="card-body p-4 d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <span class="text-uppercase small fw-bold text-info letter-spacing">
+              <i class="bi bi-lightning-charge-fill me-1"></i> Simulação em Tempo Real
+            </span>
+            <span class="badge rounded-pill" [ngClass]="{
+              'bg-success': statusSugerido === 'Aprovado',
+              'bg-warning text-dark': statusSugerido === 'Em Análise',
+              'bg-danger': statusSugerido === 'Reprovado',
+              'bg-secondary': statusSugerido === 'Aguardando dados'
+            }">
+              {{ statusSugerido }}
+            </span>
+          </div>
+
+          <div class="p-3 rounded-3 bg-white bg-opacity-10 mb-4 text-center">
+            <span class="d-block text-white-50 small mb-1">Parcela Estimada (Tabela Price)</span>
+            <h2 class="display-6 fw-bold text-white mb-0">
+              {{ parcelaSimulada | currency:'BRL':'symbol':'1.2-2' }}
+            </h2>
+            <small class="text-info" *ngIf="numeroParcelasAtual > 0">
+              em {{ numeroParcelasAtual }}x mensais
+            </small>
+          </div>
+
+          <ul class="list-group list-group-flush simulation-list">
+            <li class="list-group-item bg-transparent text-white border-secondary border-opacity-25 d-flex justify-content-between px-0">
+              <span class="text-white-50">Valor de Entrada</span>
+              <span class="fw-semibold">{{ valorEntradaAtual | currency:'BRL':'symbol':'1.2-2' }} ({{ percentualEntrada | number:'1.0-1' }}%)</span>
+            </li>
+            <li class="list-group-item bg-transparent text-white border-secondary border-opacity-25 d-flex justify-content-between px-0">
+              <span class="text-white-50">Valor Financiado</span>
+              <span class="fw-semibold">{{ valorFinanciadoAtual | currency:'BRL':'symbol':'1.2-2' }}</span>
+            </li>
+            <li class="list-group-item bg-transparent text-white border-secondary border-opacity-25 d-flex justify-content-between px-0">
+              <span class="text-white-50">Taxa de Juros Aplicada</span>
+              <span class="fw-semibold">{{ taxaJurosSimulada }}% a.m.</span>
+            </li>
+            <li class="list-group-item bg-transparent text-white border-0 d-flex justify-content-between px-0 pt-3">
+              <span class="text-white-50">Total Estimado do Financiamento</span>
+              <span class="fw-bold text-info fs-5">{{ totalPagarSimulado | currency:'BRL':'symbol':'1.2-2' }}</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="alert alert-info bg-info bg-opacity-10 border-info border-opacity-25 text-white-50 small mt-4 mb-0">
+          <i class="bi bi-info-circle text-info me-1"></i>
+          Regra de pré-aprovação automática: entradas iguais ou superiores a <strong>20%</strong> do valor financiado recebem aprovação imediata.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

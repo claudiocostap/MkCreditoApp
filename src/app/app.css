@@ -1,9 +1,23 @@
 .navbar-brand {
-  letter-spacing: 0.5px;
-}
-.nav-link.active {
-  background-color: rgba(255, 255, 255, 0.15);
-  border-radius: 0.375rem;
-  font-weight: 600;
+  letter-spacing: 0.4px;
 }
 
+.brand-logo {
+  width: 36px;
+  height: 36px;
+}
+
+.nav-link {
+  border-radius: 0.5rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.nav-link.active {
+  background-color: #0d6efd;
+  color: #fff !important;
+  font-weight: 600;
+}

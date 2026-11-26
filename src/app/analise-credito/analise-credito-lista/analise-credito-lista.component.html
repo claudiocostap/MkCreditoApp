@@ -1,0 +1,224 @@
+<div class="row g-4">
+  <!-- Cabeçalho da Página -->
+  <div class="col-12 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 pb-3 border-bottom">
+    <div>
+      <h2 class="h3 fw-bold text-dark mb-1">
+        <i class="bi bi-file-earmark-spreadsheet text-primary me-2"></i>Análises de Crédito
+      </h2>
+      <p class="text-muted mb-0">Acompanhamento de propostas, status de aprovação e volume financiado.</p>
+    </div>
+    <a routerLink="/analise-credito/novo" class="btn btn-primary d-inline-flex align-items-center gap-2 px-4 py-2 shadow-sm fw-semibold">
+      <i class="bi bi-plus-circle"></i>
+      <span>Nova Análise de Crédito</span>
+    </a>
+  </div>
+
+  <!-- Alertas de Feedback -->
+  <div class="col-12" *ngIf="successMessage">
+    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center shadow-sm" role="alert">
+      <i class="bi bi-check-circle-fill fs-5 me-2"></i>
+      <div>{{ successMessage }}</div>
+      <button type="button" class="btn-close ms-auto" (click)="clearMessages()" aria-label="Close"></button>
+    </div>
+  </div>
+
+  <div class="col-12" *ngIf="errorMessage">
+    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center shadow-sm" role="alert">
+      <i class="bi bi-exclamation-triangle-fill fs-5 me-2"></i>
+      <div>{{ errorMessage }}</div>
+      <button type="button" class="btn-close ms-auto" (click)="clearMessages()" aria-label="Close"></button>
+    </div>
+  </div>
+
+  <!-- Cards de KPIs -->
+  <div class="col-12">
+    <div class="row g-3">
+      <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 kpi-card">
+          <div class="card-body d-flex align-items-center justify-content-between">
+            <div>
+              <span class="text-muted small fw-semibold text-uppercase">Volume Financiado</span>
+              <h4 class="fw-bold text-dark mt-1 mb-0">{{ totalVolumeFinanciado | currency:'BRL':'symbol':'1.2-2' }}</h4>
+              <small class="text-muted">{{ totalPropostas }} proposta(s) registrada(s)</small>
+            </div>
+            <div class="kpi-icon bg-primary-subtle text-primary">
+              <i class="bi bi-cash-stack fs-4"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 kpi-card">
+          <div class="card-body d-flex align-items-center justify-content-between">
+            <div>
+              <span class="text-muted small fw-semibold text-uppercase">Aprovadas</span>
+              <h4 class="fw-bold text-success mt-1 mb-0">{{ totalAprovadas }}</h4>
+              <small class="text-muted">Crédito liberado</small>
+            </div>
+            <div class="kpi-icon bg-success-subtle text-success">
+              <i class="bi bi-check-circle fs-4"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 kpi-card">
+          <div class="card-body d-flex align-items-center justify-content-between">
+            <div>
+              <span class="text-muted small fw-semibold text-uppercase">Em Análise</span>
+              <h4 class="fw-bold text-warning mt-1 mb-0">{{ totalEmAnalise }}</h4>
+              <small class="text-muted">Aguardando avaliação</small>
+            </div>
+            <div class="kpi-icon bg-warning-subtle text-warning">
+              <i class="bi bi-hourglass-split fs-4"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 kpi-card">
+          <div class="card-body d-flex align-items-center justify-content-between">
+            <div>
+              <span class="text-muted small fw-semibold text-uppercase">Reprovadas</span>
+              <h4 class="fw-bold text-danger mt-1 mb-0">{{ totalReprovadas }}</h4>
+              <small class="text-muted">Fora da política</small>
+            </div>
+            <div class="kpi-icon bg-danger-subtle text-danger">
+              <i class="bi bi-x-circle fs-4"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card da Tabela em Largura Total -->
+  <div class="col-12">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white py-3 border-bottom d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+        <div class="d-flex align-items-center gap-2">
+          <h5 class="card-title mb-0 fw-semibold text-dark">
+            <i class="bi bi-list-ul text-primary me-1"></i> Propostas Registradas
+          </h5>
+          <span class="badge bg-secondary-subtle text-secondary border px-2 py-1">
+            {{ analisesFiltradas.length }} de {{ analises.length }}
+          </span>
+        </div>
+
+        <!-- Barra de Filtros -->
+        <div class="d-flex flex-column flex-sm-row gap-2">
+          <div class="input-group input-group-sm" style="min-width: 250px;">
+            <span class="input-group-text bg-light border-end-0 text-muted">
+              <i class="bi bi-search"></i>
+            </span>
+            <input type="text" class="form-control border-start-0"
+                   placeholder="Buscar por CPF ou nº da proposta..."
+                   [(ngModel)]="searchTerm">
+          </div>
+
+          <select class="form-select form-select-sm" style="min-width: 170px;" [(ngModel)]="statusFilter">
+            <option value="TODOS">Todos os Status</option>
+            <option value="Aprovado">Aprovado</option>
+            <option value="Em Análise">Em Análise</option>
+            <option value="Reprovado">Reprovado</option>
+          </select>
+
+          <button *ngIf="searchTerm || statusFilter !== 'TODOS'"
+                  type="button"
+                  class="btn btn-sm btn-outline-secondary"
+                  (click)="limparFiltros()">
+            <i class="bi bi-x-lg"></i> Limpar
+          </button>
+        </div>
+      </div>
+
+      <div class="card-body p-0">
+        <div class="table-responsive" *ngIf="analisesFiltradas.length > 0; else emptyState">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light text-muted small text-uppercase">
+              <tr>
+                <th class="ps-4">Proposta</th>
+                <th>Cliente (CPF)</th>
+                <th>Data da Análise</th>
+                <th>Valor de Entrada</th>
+                <th>Valor Financiado</th>
+                <th>Condições</th>
+                <th>Status</th>
+                <th class="text-end pe-4">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of analisesFiltradas">
+                <td class="ps-4">
+                  <span class="fw-bold text-primary">#{{ item.id }}</span>
+                </td>
+                <td>
+                  <span class="fw-semibold text-dark">{{ item.cpf }}</span>
+                </td>
+                <td>
+                  <span class="text-muted small">
+                    <i class="bi bi-calendar3 me-1"></i>{{ item.dataAnalise | date:'dd/MM/yyyy HH:mm' }}
+                  </span>
+                </td>
+                <td>
+                  <span class="text-dark">{{ item.valorEntrada | currency:'BRL':'symbol':'1.2-2' }}</span>
+                </td>
+                <td>
+                  <span class="fw-bold text-dark">{{ item.valorFinanciado | currency:'BRL':'symbol':'1.2-2' }}</span>
+                </td>
+                <td>
+                  <div class="fw-semibold text-dark">
+                    {{ item.numeroParcelas }}x de {{ item.valorParcela | currency:'BRL':'symbol':'1.2-2' }}
+                  </div>
+                  <div class="text-muted small">Taxa: {{ item.juros }}% a.m.</div>
+                </td>
+                <td>
+                  <span class="badge rounded-pill" [ngClass]="{
+                    'bg-success-subtle text-success border border-success-subtle': item.status === 'Aprovado',
+                    'bg-warning-subtle text-warning-emphasis border border-warning-subtle': item.status === 'Em Análise',
+                    'bg-danger-subtle text-danger border border-danger-subtle': item.status === 'Reprovado'
+                  }">
+                    <i class="bi me-1" [ngClass]="{
+                      'bi-check-circle-fill': item.status === 'Aprovado',
+                      'bi-clock-fill': item.status === 'Em Análise',
+                      'bi-x-circle-fill': item.status === 'Reprovado'
+                    }"></i>
+                    {{ item.status }}
+                  </span>
+                </td>
+                <td class="text-end pe-4">
+                  <div class="btn-group btn-group-sm">
+                    <a class="btn btn-outline-primary" title="Editar Análise" [routerLink]="['/analise-credito/editar', item.id]">
+                      <i class="bi bi-pencil me-1"></i>Editar
+                    </a>
+                    <button class="btn btn-outline-danger" title="Excluir Análise" (click)="deleteAnalise(item.id!)">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <ng-template #emptyState>
+          <div class="text-center py-5">
+            <i class="bi bi-inbox text-muted display-4"></i>
+            <p class="text-muted mt-3 mb-2">
+              {{ analises.length === 0 ? 'Nenhuma análise de crédito cadastrada até o momento.' : 'Nenhuma proposta encontrada com os filtros aplicados.' }}
+            </p>
+            <a *ngIf="analises.length === 0" routerLink="/analise-credito/novo" class="btn btn-sm btn-primary mt-2">
+              <i class="bi bi-plus-circle me-1"></i>Criar primeira análise
+            </a>
+            <button *ngIf="analises.length > 0" type="button" class="btn btn-sm btn-outline-secondary mt-2" (click)="limparFiltros()">
+              Limpar filtros
+            </button>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</div>
