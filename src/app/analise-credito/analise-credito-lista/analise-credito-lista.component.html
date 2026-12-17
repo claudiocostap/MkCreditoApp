@@ -173,7 +173,7 @@
                   <div class="fw-semibold text-dark">
                     {{ item.numeroParcelas }}x de {{ item.valorParcela | currency:'BRL':'symbol':'1.2-2' }}
                   </div>
-                  <div class="text-muted small">Taxa: {{ item.juros }}% a.m.</div>
+                  <div class="text-muted small">Taxa: {{ item.juros | number:'1.2-2' }}% a.m.</div>
                 </td>
                 <td>
                   <span class="badge rounded-pill" [ngClass]="{

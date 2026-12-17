@@ -1,0 +1,276 @@
+.boleto-modal-backdrop { position: fixed; z-index: 1060; inset: 0; display: grid; place-items: center; padding: 1rem; background: rgba(15, 23, 42, 0.6); }
+.boleto-modal { width: min(960px, 100%); max-height: calc(100vh - 2rem); overflow: auto; border-radius: 1rem; background: #f4f6f9; box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.25); }
+.boleto-modal-toolbar { position: sticky; z-index: 2; top: 0; padding: 0.9rem 1.25rem; border-bottom: 1px solid #e8edf4; background: #fff; }
+
+.payload-panel {
+  padding: 1rem 1.25rem;
+  border-radius: 0.75rem;
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+.payload-eyebrow {
+  color: #93c5fd;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.payload-panel code {
+  color: #7dd3fc;
+}
+
+.payload-code {
+  max-height: 260px;
+  overflow: auto;
+  padding: 0.85rem;
+  border-radius: 0.5rem;
+  background: #1e293b;
+  color: #f8fafc;
+  font-size: 0.8rem;
+}
+
+.boleto-sheet {
+  max-width: 860px;
+  margin: 1.25rem auto 1.75rem;
+  padding: 1.75rem 2rem;
+  border: 1px solid #dce3ec;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #111827;
+  box-shadow: 0 0.4rem 1.5rem rgba(15, 23, 42, 0.08);
+  font-family: Arial, sans-serif;
+}
+
+.boleto-header {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 2px solid #111;
+}
+
+.bank-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-right: 0.75rem;
+  border-right: 2px solid #111;
+  white-space: nowrap;
+}
+
+.bank-logo {
+  display: inline-grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 0.35rem;
+  background: #111827;
+  color: #fff;
+  font-size: 0.85rem;
+}
+
+.bank-name {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.bank-code {
+  padding-right: 0.75rem;
+  border-right: 2px solid #111;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.receipt-title {
+  margin-left: auto;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.digitable-line {
+  margin-left: auto;
+  padding: 0.1rem 0.3rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: #111;
+  font-family: Consolas, monospace;
+  font-size: 1.02rem;
+  font-weight: 700;
+  text-align: right;
+  cursor: pointer;
+}
+
+.digitable-line:hover {
+  background: #eef4ff;
+  color: #0d6efd;
+}
+
+.febraban-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.febraban-table td {
+  padding: 0.28rem 0.45rem;
+  border-bottom: 1px solid #111;
+  border-left: 1px solid #111;
+  vertical-align: top;
+}
+
+.febraban-table td:first-child {
+  border-left: 0;
+}
+
+.col-side {
+  width: 24%;
+}
+
+.highlight-cell {
+  background: #f8fafc;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 0.12rem;
+  color: #475569;
+  font-size: 0.62rem;
+  line-height: 1.1;
+}
+
+.field-value {
+  display: block;
+  color: #111;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.field-subvalue {
+  display: block;
+  color: #334155;
+  font-size: 0.72rem;
+  line-height: 1.25;
+}
+
+.instructions-cell {
+  height: 118px;
+}
+
+.instructions-body {
+  margin-top: 0.2rem;
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+.payer-cell {
+  padding-top: 0.4rem !important;
+  padding-bottom: 0.45rem !important;
+}
+
+.auth-cell {
+  min-height: 44px;
+}
+
+.cut-line {
+  position: relative;
+  margin: 1.25rem 0 1.1rem;
+  border-top: 1px dashed #64748b;
+  text-align: right;
+}
+
+.cut-line span {
+  position: relative;
+  top: -0.65rem;
+  padding-left: 0.5rem;
+  background: #fff;
+  color: #64748b;
+  font-size: 0.68rem;
+}
+
+.barcode-footer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.85rem;
+}
+
+.barcode-box {
+  flex: 1 1 auto;
+  max-width: 520px;
+}
+
+.barcode-svg {
+  display: block;
+  width: 100%;
+  height: 54px;
+}
+
+.barcode-digits {
+  margin-top: 0.25rem;
+  color: #475569;
+  font-family: Consolas, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+}
+
+.auth-label {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.auth-label span {
+  display: block;
+  color: #475569;
+  font-size: 0.65rem;
+}
+
+.auth-label strong {
+  font-size: 0.76rem;
+}
+
+@media (max-width: 767.98px) {
+  .boleto-sheet {
+    margin: 0.75rem;
+    padding: 1rem;
+  }
+
+  .boleto-header {
+    flex-wrap: wrap;
+  }
+
+  .digitable-line {
+    width: 100%;
+    margin-left: 0;
+    text-align: left;
+    font-size: 0.85rem;
+  }
+
+  .col-side {
+    width: 34%;
+  }
+
+  .barcode-footer {
+    flex-direction: column;
+  }
+
+  .auth-label {
+    text-align: left;
+  }
+}
+
+@media print {
+  .boleto-modal-toolbar, .boleto-modal-feedback, .payload-panel { display: none !important; }
+  .boleto-modal-backdrop { position: static; display: block !important; min-height: 0; padding: 0; background: #fff; }
+  .boleto-modal { width: 100%; max-height: none; overflow: visible; border: 0; border-radius: 0; background: #fff; box-shadow: none; }
+  .boleto-sheet { max-width: none; margin: 0; padding: 10mm; border: 0; border-radius: 0; box-shadow: none; }
+}

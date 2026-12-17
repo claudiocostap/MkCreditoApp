@@ -29,4 +29,28 @@ describe('ParcelasService', () => {
 
     expect(erroRecebido).toEqual(jasmine.any(Error));
   });
+
+  it('gera uma cobrança demonstrativa não pagável e evita duplicatas', async () => {
+    const primeira = await firstValueFrom(service.gerarCobranca('P-1001'));
+    const repetida = await firstValueFrom(service.gerarCobranca('P-1001'));
+    const cobrancas = await firstValueFrom(service.getCobrancas());
+
+    expect(primeira.id).toMatch(/^SIM-/);
+    expect(primeira.pagavel).toBeFalse();
+    expect(primeira.status).toBe('Demonstrativa');
+    expect(repetida.id).toBe(primeira.id);
+    expect(cobrancas.length).toBe(1);
+  });
+
+  it('não gera cobrança para parcela paga', async () => {
+    let erroRecebido: unknown;
+
+    try {
+      await firstValueFrom(service.gerarCobranca('P-1000'));
+    } catch (error) {
+      erroRecebido = error;
+    }
+
+    expect(erroRecebido).toEqual(jasmine.any(Error));
+  });
 });

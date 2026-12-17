@@ -1,0 +1,412 @@
+<section class="boletos-page">
+  <header class="page-heading d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+      <p class="eyebrow mb-1">COBRANÇA E EMISSÃO</p>
+      <h1 class="h3 fw-bold mb-1">Boletos de Pagamento</h1>
+      <p class="text-muted mb-0">
+        Gere, visualize, copie a linha digitável e imprima boletos a partir de parcelas ou de forma avulsa.
+      </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a routerLink="/parcelas" class="btn btn-outline-secondary">
+        <i class="bi bi-calendar2-check me-2"></i>Ver parcelas
+      </a>
+      <button type="button" class="btn btn-outline-primary" (click)="abrirEmissao('parcela')">
+        <i class="bi bi-link-45deg me-2"></i>Gerar de parcela
+      </button>
+      <button type="button" class="btn btn-primary" (click)="abrirEmissao('avulso')">
+        <i class="bi bi-plus-lg me-2"></i>Novo boleto
+      </button>
+    </div>
+  </header>
+
+  <div *ngIf="successMessage" class="alert alert-success mt-4 mb-0" role="status">
+    <i class="bi bi-check-circle-fill me-2"></i>{{ successMessage }}
+  </div>
+  <div *ngIf="errorMessage" class="alert alert-danger mt-4 mb-0" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}
+    <button type="button" class="btn-close float-end" aria-label="Fechar" (click)="errorMessage = null"></button>
+  </div>
+
+  <div class="row g-3 mt-1">
+    <div class="col-sm-6 col-xl-3">
+      <article class="card summary-card h-100">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <span class="summary-label">BOLETOS EM ABERTO</span>
+            <strong class="summary-value text-primary">{{ totalAtivos }}</strong>
+          </div>
+          <span class="summary-icon bg-primary-subtle text-primary"><i class="bi bi-upc-scan"></i></span>
+        </div>
+      </article>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <article class="card summary-card h-100">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <span class="summary-label">VALOR EM ABERTO</span>
+            <strong class="summary-value">{{ valorEmAberto | currency:'BRL':'symbol':'1.2-2' }}</strong>
+          </div>
+          <span class="summary-icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-cash-coin"></i></span>
+        </div>
+      </article>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <article class="card summary-card h-100">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <span class="summary-label">BOLETOS PAGOS</span>
+            <strong class="summary-value text-success">{{ totalPagos }}</strong>
+          </div>
+          <span class="summary-icon bg-success-subtle text-success"><i class="bi bi-check-circle"></i></span>
+        </div>
+      </article>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <article class="card summary-card h-100">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <span class="summary-label">PARCELAS SEM BOLETO</span>
+            <strong class="summary-value text-danger">{{ parcelasElegiveis.length }}</strong>
+          </div>
+          <span class="summary-icon bg-danger-subtle text-danger"><i class="bi bi-clock-history"></i></span>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <section *ngIf="mostrarFormulario" class="card emission-card mt-4">
+    <div class="card-header bg-white border-0 px-4 pt-4 pb-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <ul class="nav nav-pills gap-2">
+        <li class="nav-item">
+          <button type="button" class="nav-link" [class.active]="modoEmissao === 'avulso'" (click)="abrirEmissao('avulso')">
+            <i class="bi bi-file-earmark-plus me-1"></i>Boleto avulso
+          </button>
+        </li>
+        <li class="nav-item">
+          <button type="button" class="nav-link" [class.active]="modoEmissao === 'parcela'" (click)="abrirEmissao('parcela')">
+            <i class="bi bi-calendar2-check me-1"></i>A partir de parcela ({{ parcelasElegiveis.length }})
+          </button>
+        </li>
+      </ul>
+      <button type="button" class="btn btn-sm btn-light border" (click)="fecharEmissao()">
+        <i class="bi bi-x-lg me-1"></i>Fechar
+      </button>
+    </div>
+
+    <div class="card-body p-4">
+      <form *ngIf="modoEmissao === 'avulso'" [formGroup]="avulsoForm" (ngSubmit)="emitirAvulso()" novalidate>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="clienteRapido" class="form-label small fw-semibold">Preencher com cliente cadastrado (opcional)</label>
+            <select id="clienteRapido" class="form-select" (change)="selecionarClienteNoForm($event)">
+              <option value="">Selecionar cliente...</option>
+              <option *ngFor="let cliente of clientes" [value]="cliente.cpf">
+                {{ cliente.nome }} ({{ cliente.cpf }})
+              </option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label for="provedorAvulso" class="form-label small fw-semibold">Provedor / Banco emissor *</label>
+            <select id="provedorAvulso" class="form-select" formControlName="provedorDestino">
+              <option value="mercado-pago">Mercado Pago (323-5)</option>
+              <option value="pagarme">Pagar.me / Stone (197-0)</option>
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label for="pagadorNome" class="form-label small fw-semibold">Nome do pagador *</label>
+            <input id="pagadorNome" type="text" class="form-control" formControlName="pagadorNome"
+                   [class.is-invalid]="isInvalid(avulsoForm, 'pagadorNome')" placeholder="Nome completo">
+            <div class="invalid-feedback">Informe o nome completo do pagador.</div>
+          </div>
+          <div class="col-md-3">
+            <label for="pagadorCpf" class="form-label small fw-semibold">CPF *</label>
+            <input id="pagadorCpf" type="text" class="form-control" formControlName="pagadorCpf"
+                   (blur)="formatarCpfNoForm()" [class.is-invalid]="isInvalid(avulsoForm, 'pagadorCpf')"
+                   placeholder="000.000.000-00">
+            <div class="invalid-feedback">Formato esperado: 000.000.000-00.</div>
+          </div>
+          <div class="col-md-3">
+            <label for="pagadorEmail" class="form-label small fw-semibold">E-mail</label>
+            <input id="pagadorEmail" type="email" class="form-control" formControlName="pagadorEmail"
+                   [class.is-invalid]="isInvalid(avulsoForm, 'pagadorEmail')" placeholder="cliente@email.com">
+            <div class="invalid-feedback">Informe um e-mail válido.</div>
+          </div>
+
+          <div class="col-12">
+            <label for="pagadorEndereco" class="form-label small fw-semibold">Endereço do pagador</label>
+            <input id="pagadorEndereco" type="text" class="form-control" formControlName="pagadorEndereco"
+                   placeholder="Logradouro, número - bairro, cidade/UF - CEP">
+          </div>
+
+          <div class="col-md-6">
+            <label for="descricaoAvulso" class="form-label small fw-semibold">Descrição da cobrança *</label>
+            <input id="descricaoAvulso" type="text" class="form-control" formControlName="descricao"
+                   [class.is-invalid]="isInvalid(avulsoForm, 'descricao')" placeholder="Ex.: Entrada do financiamento / Renegociação">
+            <div class="invalid-feedback">Informe a descrição do boleto.</div>
+          </div>
+          <div class="col-md-3">
+            <label for="vencimentoAvulso" class="form-label small fw-semibold">Vencimento *</label>
+            <input id="vencimentoAvulso" type="date" class="form-control" formControlName="vencimento"
+                   [class.is-invalid]="isInvalid(avulsoForm, 'vencimento')">
+            <div class="invalid-feedback">Informe a data de vencimento.</div>
+          </div>
+          <div class="col-md-3">
+            <label for="valorAvulso" class="form-label small fw-semibold">Valor (R$) *</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light">R$</span>
+              <input id="valorAvulso" type="text" inputmode="decimal" class="form-control" formControlName="valorOriginal"
+                     (blur)="formatarMoedaNoForm(avulsoForm, 'valorOriginal')"
+                     [class.is-invalid]="isInvalid(avulsoForm, 'valorOriginal')" placeholder="0,00">
+            </div>
+            <div *ngIf="isInvalid(avulsoForm, 'valorOriginal')" class="invalid-feedback d-block">Informe um valor maior ou igual a R$ 1,00.</div>
+          </div>
+
+          <div class="col-md-4">
+            <label for="descontoAvulso" class="form-label small fw-semibold">Desconto (R$)</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light">R$</span>
+              <input id="descontoAvulso" type="text" inputmode="decimal" class="form-control" formControlName="desconto"
+                     (blur)="formatarMoedaNoForm(avulsoForm, 'desconto')" placeholder="0,00">
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label for="multaAvulso" class="form-label small fw-semibold">Multa pós-vencimento (%)</label>
+            <input id="multaAvulso" type="number" step="0.1" min="0" max="20" class="form-control" formControlName="multaPercentual">
+          </div>
+          <div class="col-md-4">
+            <label for="jurosAvulso" class="form-label small fw-semibold">Juros ao dia (%)</label>
+            <input id="jurosAvulso" type="number" step="0.001" min="0" max="5" class="form-control" formControlName="jurosDiaPercentual">
+          </div>
+
+          <div class="col-12">
+            <label for="instrucoesAvulso" class="form-label small fw-semibold">Instruções do boleto</label>
+            <textarea id="instrucoesAvulso" rows="2" class="form-control" formControlName="instrucoes"></textarea>
+          </div>
+        </div>
+
+        <div class="emission-summary mt-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+          <div>
+            <span class="summary-label d-block">VALOR COBRADO</span>
+            <strong class="fs-4 text-primary">{{ valorFinalAvulso | currency:'BRL':'symbol':'1.2-2' }}</strong>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary" (click)="fecharEmissao()">Cancelar</button>
+            <button type="submit" class="btn btn-primary" [disabled]="emitindo">
+              <span *ngIf="emitindo" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              <i *ngIf="!emitindo" class="bi bi-upc-scan me-2"></i>
+              {{ emitindo ? 'Gerando...' : 'Gerar boleto' }}
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <div *ngIf="modoEmissao === 'parcela'">
+        <div *ngIf="!parcelasElegiveis.length" class="text-center text-muted py-4">
+          <i class="bi bi-check2-all display-6 d-block mb-2 text-success"></i>
+          Todas as parcelas em aberto já possuem um boleto ativo emitido.
+        </div>
+
+        <form *ngIf="parcelasElegiveis.length" [formGroup]="parcelaForm" (ngSubmit)="emitirDeParcela()" novalidate>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="parcelaSelect" class="form-label small fw-semibold">Selecionar parcela em aberto *</label>
+              <select id="parcelaSelect" class="form-select" formControlName="parcelaId" (change)="aoTrocarParcela()"
+                      [class.is-invalid]="isInvalid(parcelaForm, 'parcelaId')">
+                <option value="">Escolha uma parcela...</option>
+                <option *ngFor="let parcela of parcelasElegiveis" [value]="parcela.id">
+                  {{ parcela.id }} · {{ parcela.cliente }} · {{ parcela.valor | currency:'BRL':'symbol':'1.2-2' }} (venc. {{ parcela.vencimento | date:'dd/MM/yyyy' }})
+                </option>
+              </select>
+              <div class="invalid-feedback">Selecione uma parcela.</div>
+            </div>
+
+            <div class="col-md-3">
+              <label for="provedorParcela" class="form-label small fw-semibold">Provedor / Banco *</label>
+              <select id="provedorParcela" class="form-select" formControlName="provedorDestino">
+                <option value="mercado-pago">Mercado Pago (323-5)</option>
+                <option value="pagarme">Pagar.me / Stone (197-0)</option>
+              </select>
+            </div>
+
+            <div class="col-md-3">
+              <label for="vencimentoParcela" class="form-label small fw-semibold">Vencimento *</label>
+              <input id="vencimentoParcela" type="date" class="form-control" formControlName="vencimento"
+                     [class.is-invalid]="isInvalid(parcelaForm, 'vencimento')">
+            </div>
+
+            <div *ngIf="parcelaSelecionadaNoForm as selecionada" class="col-12">
+              <div class="selected-installment-box d-flex flex-wrap justify-content-between gap-2">
+                <div>
+                  <span class="summary-label d-block">PARCELA SELECIONADA</span>
+                  <strong>{{ selecionada.id }} · Proposta #{{ selecionada.analiseId }}</strong>
+                  <span class="text-muted ms-2">{{ selecionada.cliente }} ({{ selecionada.cpf }})</span>
+                </div>
+                <div class="text-md-end">
+                  <span class="summary-label d-block">VALOR ORIGINAL</span>
+                  <strong class="text-dark">{{ selecionada.valor | currency:'BRL':'symbol':'1.2-2' }}</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <label for="descontoParcela" class="form-label small fw-semibold">Desconto (R$)</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light">R$</span>
+                <input id="descontoParcela" type="text" inputmode="decimal" class="form-control" formControlName="desconto"
+                       (blur)="formatarMoedaNoForm(parcelaForm, 'desconto')" placeholder="0,00">
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label for="multaParcela" class="form-label small fw-semibold">Multa pós-vencimento (%)</label>
+              <input id="multaParcela" type="number" step="0.1" min="0" max="20" class="form-control" formControlName="multaPercentual">
+            </div>
+            <div class="col-md-4">
+              <label for="jurosParcela" class="form-label small fw-semibold">Juros ao dia (%)</label>
+              <input id="jurosParcela" type="number" step="0.001" min="0" max="5" class="form-control" formControlName="jurosDiaPercentual">
+            </div>
+
+            <div class="col-12">
+              <label for="instrucoesParcela" class="form-label small fw-semibold">Instruções do boleto</label>
+              <textarea id="instrucoesParcela" rows="2" class="form-control" formControlName="instrucoes"></textarea>
+            </div>
+          </div>
+
+          <div class="emission-summary mt-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+              <span class="summary-label d-block">VALOR COBRADO</span>
+              <strong class="fs-4 text-primary">{{ valorFinalParcela | currency:'BRL':'symbol':'1.2-2' }}</strong>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-outline-secondary" (click)="fecharEmissao()">Cancelar</button>
+              <button type="submit" class="btn btn-primary" [disabled]="emitindo">
+                <span *ngIf="emitindo" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                <i *ngIf="!emitindo" class="bi bi-upc-scan me-2"></i>
+                {{ emitindo ? 'Gerando...' : 'Gerar boleto da parcela' }}
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="card table-card mt-4">
+    <div class="card-header bg-white border-0 p-4 d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3">
+      <div>
+        <h2 class="h5 fw-bold mb-1">Boletos emitidos</h2>
+        <p class="small text-muted mb-0">{{ boletosFiltrados.length }} boleto(s) encontrado(s)</p>
+      </div>
+      <div class="d-flex flex-column flex-md-row gap-2">
+        <div class="input-group">
+          <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+          <input class="form-control border-start-0" type="search" [(ngModel)]="filtro"
+                 placeholder="ID, pagador, CPF ou parcela">
+        </div>
+        <select class="form-select" [(ngModel)]="origemFilter" aria-label="Filtrar por origem">
+          <option value="Todas">Todas as origens</option>
+          <option value="parcela">Parcela</option>
+          <option value="avulso">Avulso</option>
+        </select>
+        <select class="form-select" [(ngModel)]="provedorFilter" aria-label="Filtrar por provedor">
+          <option value="Todos">Todos os provedores</option>
+          <option value="mercado-pago">Mercado Pago</option>
+          <option value="pagarme">Pagar.me</option>
+        </select>
+        <select class="form-select" [(ngModel)]="statusFilter" aria-label="Filtrar por status">
+          <option value="Todos">Todos os status</option>
+          <option value="Emitido">Emitido</option>
+          <option value="Vencido">Vencido</option>
+          <option value="Pago">Pago</option>
+          <option value="Cancelado">Cancelado</option>
+        </select>
+      </div>
+    </div>
+
+    <div *ngIf="isLoading" class="p-5 text-center text-muted">
+      <span class="spinner-border spinner-border-sm text-primary me-2" aria-hidden="true"></span>Carregando boletos...
+    </div>
+
+    <div *ngIf="!isLoading" class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light small text-muted">
+          <tr>
+            <th class="ps-4">BOLETO / ORIGEM</th>
+            <th>PAGADOR</th>
+            <th>PROVEDOR</th>
+            <th>VENCIMENTO</th>
+            <th>VALOR</th>
+            <th>STATUS</th>
+            <th class="pe-4 text-end">AÇÕES</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let boleto of boletosFiltrados">
+            <td class="ps-4">
+              <strong class="d-block">{{ boleto.id }}</strong>
+              <small class="text-muted">
+                {{ boleto.origem === 'parcela' ? 'Parcela ' + boleto.parcelaId : 'Avulso · ' + boleto.descricao }}
+              </small>
+            </td>
+            <td>
+              <span class="d-block fw-medium">{{ boleto.pagadorNome }}</span>
+              <small class="text-muted">{{ boleto.pagadorCpf }}</small>
+            </td>
+            <td>
+              <span class="badge bg-light text-dark border">{{ nomeProvedor(boleto.provedorDestino) }}</span>
+            </td>
+            <td>{{ boleto.vencimento | date:'dd/MM/yyyy' }}</td>
+            <td class="fw-semibold">
+              {{ boleto.valorCobrado | currency:'BRL':'symbol':'1.2-2' }}
+              <small *ngIf="boleto.desconto > 0" class="d-block text-success fw-normal">
+                desc. {{ boleto.desconto | currency:'BRL':'symbol':'1.2-2' }}
+              </small>
+            </td>
+            <td>
+              <span class="badge rounded-pill" [ngClass]="{
+                'bg-primary-subtle text-primary': boleto.status === 'Emitido',
+                'bg-danger-subtle text-danger': boleto.status === 'Vencido',
+                'bg-success-subtle text-success': boleto.status === 'Pago',
+                'bg-secondary-subtle text-secondary': boleto.status === 'Cancelado'
+              }">{{ boleto.status }}</span>
+            </td>
+            <td class="pe-4 text-end">
+              <div class="d-flex justify-content-end flex-wrap gap-1">
+                <button type="button" class="btn btn-sm btn-outline-primary" (click)="abrirPreview(boleto)">
+                  <i class="bi bi-upc-scan me-1"></i>Ver boleto
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" title="Copiar linha digitável"
+                        (click)="copiarLinha(boleto)">
+                  <i class="bi bi-clipboard"></i>
+                </button>
+                <button *ngIf="podePagarOuCancelar(boleto)" type="button" class="btn btn-sm btn-outline-success"
+                        [disabled]="boletoEmProcessoId === boleto.id" (click)="simularPagamento(boleto)">
+                  <i class="bi bi-check2 me-1"></i>Pagar
+                </button>
+                <button *ngIf="podePagarOuCancelar(boleto)" type="button" class="btn btn-sm btn-outline-danger"
+                        [disabled]="boletoEmProcessoId === boleto.id" (click)="cancelarBoleto(boleto)">
+                  <i class="bi bi-x-circle"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="!boletosFiltrados.length">
+            <td colspan="7" class="text-center text-muted py-5">
+              <i class="bi bi-receipt display-6 d-block mb-2"></i>
+              Nenhum boleto corresponde aos filtros selecionados.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>
+
+<app-boleto-preview
+  [boleto]="boletoSelecionado"
+  [processando]="!!boletoSelecionado && boletoEmProcessoId === boletoSelecionado.id"
+  (fechar)="fecharPreview()"
+  (pagar)="simularPagamento($event)"
+  (cancelar)="cancelarBoleto($event)">
+</app-boleto-preview>

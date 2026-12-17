@@ -13,6 +13,7 @@ export const routes: Routes = [
   { path: 'clientes/novo', component: ClienteFormComponent },
   { path: 'clientes/editar/:id', component: ClienteFormComponent },
   { path: 'parcelas', loadComponent: () => import('./parcelas/parcelas.component').then(module => module.ParcelasComponent) },
+  { path: 'boletos', loadComponent: () => import('./boletos/boletos.component').then(module => module.BoletosComponent) },
   { path: 'inadimplencia', loadComponent: () => import('./parcelas/parcelas.component').then(module => module.ParcelasComponent), data: { onlyOverdue: true } },
   { path: 'relatorios', loadComponent: () => import('./relatorios/relatorios.component').then(module => module.RelatoriosComponent) },
   // Redirecionamentos para compatibilidade

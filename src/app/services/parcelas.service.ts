@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 import { delay } from 'rxjs/operators';
-import { Parcela, StatusParcela } from '../models/parcela.model';
+import { CobrancaDemonstrativa, Parcela, StatusParcela } from '../models/parcela.model';
 
 @Injectable({
   providedIn: 'root'
@@ -92,6 +92,9 @@ export class ParcelasService {
     }
   ];
 
+  private cobrancasMock: CobrancaDemonstrativa[] = [];
+  private nextCobrancaId = 1;
+
   getParcelas(): Observable<Parcela[]> {
     const parcelas = this.parcelasMock.map(parcela => ({
       ...parcela,
@@ -109,6 +112,40 @@ export class ParcelasService {
     parcela.pagamento = new Date().toISOString().slice(0, 10);
     parcela.status = 'Paga';
     return of({ ...parcela }).pipe(delay(200));
+  }
+
+  getCobrancas(): Observable<CobrancaDemonstrativa[]> {
+    return of(this.cobrancasMock.map(cobranca => ({ ...cobranca }))).pipe(delay(150));
+  }
+
+  gerarCobranca(parcelaId: string): Observable<CobrancaDemonstrativa> {
+    const parcela = this.parcelasMock.find(item => item.id === parcelaId);
+    if (!parcela) {
+      return throwError(() => new Error(`Parcela ${parcelaId} não encontrada.`));
+    }
+    if (this.getStatus(parcela) === 'Paga') {
+      return throwError(() => new Error(`A parcela ${parcelaId} já está paga.`));
+    }
+
+    const cobrancaExistente = this.cobrancasMock.find(item => item.parcelaId === parcelaId);
+    if (cobrancaExistente) {
+      return of({ ...cobrancaExistente }).pipe(delay(150));
+    }
+
+    const cobranca: CobrancaDemonstrativa = {
+      id: `SIM-${String(this.nextCobrancaId++).padStart(6, '0')}`,
+      parcelaId: parcela.id,
+      analiseId: parcela.analiseId,
+      cliente: parcela.cliente,
+      cpf: parcela.cpf,
+      vencimento: parcela.vencimento,
+      valor: parcela.valor,
+      geradaEm: new Date().toISOString(),
+      status: 'Demonstrativa',
+      pagavel: false
+    };
+    this.cobrancasMock.unshift(cobranca);
+    return of({ ...cobranca }).pipe(delay(150));
   }
 
   private getStatus(parcela: Parcela): StatusParcela {
