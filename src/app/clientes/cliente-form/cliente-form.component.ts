@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -32,7 +32,8 @@ export class ClienteFormComponent implements OnInit {
     private fb: FormBuilder,
     private pessoaService: PessoaService,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private changeDetector: ChangeDetectorRef
   ) {
     this.pessoaForm = this.fb.group({
       id: [null],
@@ -72,10 +73,12 @@ export class ClienteFormComponent implements OnInit {
         } else {
           this.errorMessage = `Cliente #${id} não encontrado.`;
         }
+        this.changeDetector.markForCheck();
       },
       error: (err) => {
         console.error('Erro ao carregar cliente:', err);
         this.errorMessage = 'Erro ao carregar os dados do cliente.';
+        this.changeDetector.markForCheck();
       }
     });
   }
@@ -104,6 +107,7 @@ export class ClienteFormComponent implements OnInit {
       error: (error) => {
         console.error('Erro ao salvar cliente:', error);
         this.errorMessage = 'Erro ao salvar os dados do cliente. Tente novamente.';
+        this.changeDetector.markForCheck();
       }
     });
   }

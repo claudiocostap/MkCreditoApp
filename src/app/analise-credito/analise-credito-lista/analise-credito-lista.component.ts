@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -26,7 +26,10 @@ export class AnaliseCreditoListaComponent implements OnInit {
   successMessage: string | null = null;
   errorMessage: string | null = null;
 
-  constructor(private mkCreditoService: MkCreditoService) {}
+  constructor(
+    private mkCreditoService: MkCreditoService,
+    private changeDetector: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.loadAnalises();
@@ -36,6 +39,7 @@ export class AnaliseCreditoListaComponent implements OnInit {
     this.mkCreditoService.getAnalises().subscribe({
       next: (response: PaginatedResponse<MkCredito>) => {
         this.analises = response.content;
+        this.changeDetector.markForCheck();
       },
       error: (error) => {
         console.error('Erro ao carregar análises:', error);
@@ -103,11 +107,16 @@ export class AnaliseCreditoListaComponent implements OnInit {
   private showSuccessMessage(message: string): void {
     this.clearMessages();
     this.successMessage = message;
-    setTimeout(() => (this.successMessage = null), 4000);
+    this.changeDetector.markForCheck();
+    setTimeout(() => {
+      this.successMessage = null;
+      this.changeDetector.markForCheck();
+    }, 4000);
   }
 
   private showErrorMessage(message: string): void {
     this.clearMessages();
     this.errorMessage = message;
+    this.changeDetector.markForCheck();
   }
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -32,7 +32,8 @@ export class AnaliseCreditoFormComponent implements OnInit {
     private mkCreditoService: MkCreditoService,
     private pessoaService: PessoaService,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private changeDetector: ChangeDetectorRef
   ) {
     this.analiseForm = this.fb.group({
       id: [null],
@@ -61,9 +62,12 @@ export class AnaliseCreditoFormComponent implements OnInit {
     this.pessoaService.getPessoas().subscribe({
       next: (response: PaginatedResponse<Pessoa>) => {
         this.clientes = response.content;
+        this.changeDetector.markForCheck();
       },
       error: (err) => {
         console.error('Erro ao carregar clientes para seleção rápida:', err);
+        this.errorMessage = 'Erro ao carregar clientes para seleção rápida.';
+        this.changeDetector.markForCheck();
       }
     });
   }
@@ -76,10 +80,12 @@ export class AnaliseCreditoFormComponent implements OnInit {
         } else {
           this.errorMessage = `Análise #${id} não encontrada.`;
         }
+        this.changeDetector.markForCheck();
       },
       error: (err) => {
         console.error('Erro ao carregar análise:', err);
         this.errorMessage = 'Erro ao carregar os dados da análise.';
+        this.changeDetector.markForCheck();
       }
     });
   }
@@ -164,6 +170,7 @@ export class AnaliseCreditoFormComponent implements OnInit {
       error: (error) => {
         console.error('Erro na operação:', error);
         this.errorMessage = 'Erro ao salvar a análise de crédito. Tente novamente.';
+        this.changeDetector.markForCheck();
       }
     });
   }

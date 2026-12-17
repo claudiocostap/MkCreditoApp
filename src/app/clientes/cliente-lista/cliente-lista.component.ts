@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -25,7 +25,10 @@ export class ClienteListaComponent implements OnInit {
   successMessage: string | null = null;
   errorMessage: string | null = null;
 
-  constructor(private pessoaService: PessoaService) {}
+  constructor(
+    private pessoaService: PessoaService,
+    private changeDetector: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.loadPessoas();
@@ -35,6 +38,7 @@ export class ClienteListaComponent implements OnInit {
     this.pessoaService.getPessoas().subscribe({
       next: (response: PaginatedResponse<Pessoa>) => {
         this.pessoas = response.content;
+        this.changeDetector.markForCheck();
       },
       error: (error) => {
         console.error('Erro ao carregar pessoas:', error);
@@ -110,11 +114,16 @@ export class ClienteListaComponent implements OnInit {
   private showSuccessMessage(message: string): void {
     this.clearMessages();
     this.successMessage = message;
-    setTimeout(() => (this.successMessage = null), 4000);
+    this.changeDetector.markForCheck();
+    setTimeout(() => {
+      this.successMessage = null;
+      this.changeDetector.markForCheck();
+    }, 4000);
   }
 
   private showErrorMessage(message: string): void {
     this.clearMessages();
     this.errorMessage = message;
+    this.changeDetector.markForCheck();
   }
 }

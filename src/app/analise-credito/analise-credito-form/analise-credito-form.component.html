@@ -154,11 +154,11 @@
 
   <!-- Painel Lateral: Resumo da Simulação Financeira -->
   <div class="col-lg-5">
-    <div class="card border-0 shadow-sm bg-dark text-white simulation-card h-100">
+    <div class="card border-0 shadow-sm simulation-card h-100">
       <div class="card-body p-4 d-flex flex-column justify-content-between">
         <div>
           <div class="d-flex justify-content-between align-items-center mb-4">
-            <span class="text-uppercase small fw-bold text-info letter-spacing">
+            <span class="text-uppercase small fw-bold text-primary letter-spacing">
               <i class="bi bi-lightning-charge-fill me-1"></i> Simulação em Tempo Real
             </span>
             <span class="badge rounded-pill" [ngClass]="{
@@ -171,38 +171,38 @@
             </span>
           </div>
 
-          <div class="p-3 rounded-3 bg-white bg-opacity-10 mb-4 text-center">
-            <span class="d-block text-white-50 small mb-1">Parcela Estimada (Tabela Price)</span>
-            <h2 class="display-6 fw-bold text-white mb-0">
+          <div class="p-3 rounded-3 bg-light mb-4 text-center">
+            <span class="d-block text-muted small mb-1">Parcela Estimada (Tabela Price)</span>
+            <h2 class="display-6 fw-bold text-dark mb-0">
               {{ parcelaSimulada | currency:'BRL':'symbol':'1.2-2' }}
             </h2>
-            <small class="text-info" *ngIf="numeroParcelasAtual > 0">
+            <small class="text-primary" *ngIf="numeroParcelasAtual > 0">
               em {{ numeroParcelasAtual }}x mensais
             </small>
           </div>
 
           <ul class="list-group list-group-flush simulation-list">
-            <li class="list-group-item bg-transparent text-white border-secondary border-opacity-25 d-flex justify-content-between px-0">
-              <span class="text-white-50">Valor de Entrada</span>
+            <li class="list-group-item bg-transparent text-dark d-flex justify-content-between px-0">
+              <span class="text-muted">Valor de Entrada</span>
               <span class="fw-semibold">{{ valorEntradaAtual | currency:'BRL':'symbol':'1.2-2' }} ({{ percentualEntrada | number:'1.0-1' }}%)</span>
             </li>
-            <li class="list-group-item bg-transparent text-white border-secondary border-opacity-25 d-flex justify-content-between px-0">
-              <span class="text-white-50">Valor Financiado</span>
+            <li class="list-group-item bg-transparent text-dark d-flex justify-content-between px-0">
+              <span class="text-muted">Valor Financiado</span>
               <span class="fw-semibold">{{ valorFinanciadoAtual | currency:'BRL':'symbol':'1.2-2' }}</span>
             </li>
-            <li class="list-group-item bg-transparent text-white border-secondary border-opacity-25 d-flex justify-content-between px-0">
-              <span class="text-white-50">Taxa de Juros Aplicada</span>
+            <li class="list-group-item bg-transparent text-dark d-flex justify-content-between px-0">
+              <span class="text-muted">Taxa de Juros Aplicada</span>
               <span class="fw-semibold">{{ taxaJurosSimulada }}% a.m.</span>
             </li>
-            <li class="list-group-item bg-transparent text-white border-0 d-flex justify-content-between px-0 pt-3">
-              <span class="text-white-50">Total Estimado do Financiamento</span>
-              <span class="fw-bold text-info fs-5">{{ totalPagarSimulado | currency:'BRL':'symbol':'1.2-2' }}</span>
+            <li class="list-group-item bg-transparent text-dark border-0 d-flex justify-content-between px-0 pt-3">
+              <span class="text-muted">Total Estimado do Financiamento</span>
+              <span class="fw-bold text-primary fs-5">{{ totalPagarSimulado | currency:'BRL':'symbol':'1.2-2' }}</span>
             </li>
           </ul>
         </div>
 
-        <div class="alert alert-info bg-info bg-opacity-10 border-info border-opacity-25 text-white-50 small mt-4 mb-0">
-          <i class="bi bi-info-circle text-info me-1"></i>
+        <div class="alert alert-info small mt-4 mb-0">
+          <i class="bi bi-info-circle me-1"></i>
           Regra de pré-aprovação automática: entradas iguais ou superiores a <strong>20%</strong> do valor financiado recebem aprovação imediata.
         </div>
       </div>
