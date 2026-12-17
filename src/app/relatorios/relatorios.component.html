@@ -1,0 +1,125 @@
+<section class="reports-page">
+  <header class="page-heading d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+      <p class="eyebrow mb-1">DADOS PARA DECISÃO</p>
+      <h1 class="h3 fw-bold mb-1">Relatórios</h1>
+      <p class="text-muted mb-0">Filtre a carteira e exporte os resultados para CSV ou PDF.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2 export-actions">
+      <button type="button" class="btn btn-outline-primary" [disabled]="isLoading || !!errorMessage" (click)="exportarCsv()">
+        <i class="bi bi-filetype-csv me-2"></i>Exportar CSV
+      </button>
+      <button type="button" class="btn btn-primary" [disabled]="isLoading || !!errorMessage" (click)="exportarPdf()">
+        <i class="bi bi-filetype-pdf me-2"></i>Salvar como PDF
+      </button>
+    </div>
+  </header>
+
+  <div *ngIf="errorMessage" class="alert alert-danger mt-4" role="alert">{{ errorMessage }}</div>
+  <div *ngIf="isLoading" class="card report-card mt-4">
+    <div class="card-body d-flex align-items-center gap-3 py-4">
+      <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+      <span class="text-muted">Carregando dados para os relatórios...</span>
+    </div>
+  </div>
+
+  <ng-container *ngIf="!isLoading && !errorMessage">
+    <section class="card filter-card mt-4">
+      <div class="card-body p-4">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-4">
+            <label for="tipoRelatorio" class="form-label fw-semibold">Tipo de relatório</label>
+            <select id="tipoRelatorio" class="form-select" [(ngModel)]="tipoRelatorio" (ngModelChange)="atualizarTipoRelatorio()">
+              <option value="credito">Análises de crédito</option>
+              <option value="clientes">Clientes</option>
+              <option value="parcelas">Parcelas e recebimentos</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label for="buscaRelatorio" class="form-label fw-semibold">Buscar</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light"><i class="bi bi-search text-muted"></i></span>
+              <input id="buscaRelatorio" type="search" class="form-control" [(ngModel)]="termoBusca"
+                     [placeholder]="tipoRelatorio === 'credito' ? 'CPF ou proposta' : 'Nome, CPF ou e-mail'">
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label for="statusRelatorio" class="form-label fw-semibold">Status</label>
+            <select id="statusRelatorio" class="form-select" [(ngModel)]="statusFilter">
+              <option *ngFor="let status of opcoesStatus" [value]="status">{{ status }}</option>
+            </select>
+          </div>
+          <div class="col-md-4" *ngIf="tipoRelatorio !== 'clientes'">
+            <label for="dataInicial" class="form-label fw-semibold">{{ labelDataInicial }}</label>
+            <input id="dataInicial" type="date" class="form-control" [(ngModel)]="dataInicial">
+          </div>
+          <div class="col-md-4" *ngIf="tipoRelatorio !== 'clientes'">
+            <label for="dataFinal" class="form-label fw-semibold">{{ labelDataFinal }}</label>
+            <input id="dataFinal" type="date" class="form-control" [(ngModel)]="dataFinal">
+          </div>
+          <div class="col-md-4 d-flex">
+            <button type="button" class="btn btn-light border w-100" (click)="limparFiltros()">
+              <i class="bi bi-arrow-counterclockwise me-2"></i>Limpar filtros
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="report-print-header mt-4">
+      <p class="eyebrow mb-1">MKCRÉDITO · RELATÓRIO</p>
+      <h2 class="h4 fw-bold">{{ tituloRelatorio }}</h2>
+      <p class="text-muted">Gerado em {{ dataArquivoRelatorio }}</p>
+      <p class="text-muted">{{ resumoFiltros }}</p>
+    </div>
+
+    <div class="row g-3 mt-1 report-summary">
+      <div class="col-sm-6">
+        <article class="card summary-card h-100">
+          <div class="card-body">
+            <span class="summary-label">REGISTROS NO RELATÓRIO</span>
+            <strong class="summary-value">{{ totalRegistros }}</strong>
+          </div>
+        </article>
+      </div>
+      <div class="col-sm-6" *ngIf="tipoRelatorio !== 'clientes'">
+        <article class="card summary-card h-100">
+          <div class="card-body">
+            <span class="summary-label">{{ descricaoValorTotal | uppercase }}</span>
+            <strong class="summary-value text-primary">{{ valorTotal | currency:'BRL':'symbol':'1.2-2' }}</strong>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <section class="card report-card mt-4">
+      <div class="card-header bg-white border-0 px-4 pt-4 d-flex justify-content-between align-items-start">
+        <div>
+          <h2 class="h5 fw-bold mb-1">{{ tituloRelatorio }}</h2>
+          <p class="small text-muted mb-0">{{ totalRegistros }} registro(s) após os filtros</p>
+        </div>
+        <span class="badge rounded-pill bg-primary-subtle text-primary">{{ tipoRelatorio }}</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small text-muted">
+            <tr><th *ngFor="let cabecalho of cabecalhos" class="text-nowrap">{{ cabecalho }}</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let linha of linhas">
+              <td *ngFor="let valor of linha">{{ valor }}</td>
+            </tr>
+            <tr *ngIf="!linhas.length">
+              <td [attr.colspan]="cabecalhos.length" class="text-center text-muted py-5">
+                <i class="bi bi-inbox display-6 d-block mb-2"></i>Nenhum registro encontrado para os filtros atuais.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <p class="small text-muted mt-3 export-note">
+      O PDF é gerado pela janela de impressão do navegador. Escolha “Salvar como PDF” para baixar o arquivo.
+    </p>
+  </ng-container>
+</section>

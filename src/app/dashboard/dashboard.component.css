@@ -1,0 +1,85 @@
+.dashboard-page {
+  --dashboard-border: #e8edf4;
+}
+
+.page-heading {
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--dashboard-border);
+}
+
+.eyebrow,
+.metric-label {
+  color: #64748b;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+}
+
+.metric-card,
+.report-card {
+  border: 1px solid var(--dashboard-border);
+  border-radius: 0.85rem;
+  box-shadow: 0 0.25rem 1rem rgba(15, 23, 42, 0.035);
+}
+
+.metric-value {
+  margin: 0.4rem 0 0.15rem;
+  color: #182230;
+  font-size: 1.9rem;
+  font-weight: 750;
+  line-height: 1.15;
+}
+
+.metric-currency {
+  font-size: 1.55rem;
+}
+
+.metric-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 0.75rem;
+  font-size: 1.25rem;
+}
+
+.icon-blue { background: #eaf2ff; color: #0d6efd; }
+.icon-violet { background: #f0edff; color: #7057d9; }
+.icon-green { background: #e8f7ef; color: #198754; }
+.icon-red { background: #fff0ef; color: #dc3545; }
+
+.metric-card .card-footer {
+  padding: 0 1rem 1rem;
+}
+
+.report-card {
+  overflow: hidden;
+}
+
+.status-row + .status-row {
+  margin-top: 1.4rem;
+}
+
+.status-row .progress {
+  height: 0.55rem;
+  background-color: #edf1f6;
+}
+
+.approval-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.1rem;
+  border-radius: 0.75rem;
+  background: #f4f7fb;
+}
+
+.approval-summary strong {
+  color: #0d6efd;
+}
+
+@media (max-width: 575.98px) {
+  .metric-value {
+    font-size: 1.65rem;
+  }
+}

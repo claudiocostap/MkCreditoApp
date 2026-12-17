@@ -1,0 +1,61 @@
+.installments-page {
+  --page-border: #e8edf4;
+}
+
+.page-heading {
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--page-border);
+}
+
+.eyebrow,
+.summary-label {
+  color: #64748b;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+}
+
+.summary-card,
+.table-card {
+  border: 1px solid var(--page-border);
+  border-radius: 0.85rem;
+  box-shadow: 0 0.25rem 1rem rgba(15, 23, 42, 0.035);
+}
+
+.summary-value {
+  display: block;
+  margin-top: 0.4rem;
+  color: #182230;
+  font-size: 1.55rem;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.summary-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 0.75rem;
+  font-size: 1.15rem;
+}
+
+.table-card {
+  overflow: hidden;
+}
+
+.table th {
+  white-space: nowrap;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+
+.table td {
+  white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+  .summary-value {
+    font-size: 1.35rem;
+  }
+}

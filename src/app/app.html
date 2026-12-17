@@ -1,23 +1,43 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm mb-4">
+<nav class="navbar navbar-expand-xl navbar-dark bg-primary shadow-sm mb-4">
   <div class="container">
     <a class="navbar-brand d-flex align-items-center fw-bold gap-2" routerLink="/">
       <i class="bi bi-wallet2 fs-4"></i>
       <span>MkCrédito</span>
     </a>
-    <div class="collapse navbar-collapse d-flex justify-content-between">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+    <div class="navbar-collapse d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-2">
+      <ul class="navbar-nav flex-wrap me-auto mb-0">
         <li class="nav-item">
-          <a class="nav-link px-3" routerLink="/analise-credito" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }">
-            <i class="bi bi-graph-up-arrow me-1"></i> Análise de Crédito
+          <a class="nav-link px-2" routerLink="/dashboard" routerLinkActive="active">
+            <i class="bi bi-grid-1x2-fill me-1"></i> Painel
           </a>
         </li>
         <li class="nav-item">
-          <a class="nav-link px-3" routerLink="/clientes" routerLinkActive="active">
+          <a class="nav-link px-2" routerLink="/analise-credito" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }">
+            <i class="bi bi-graph-up-arrow me-1"></i> Análises
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link px-2" routerLink="/clientes" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }">
             <i class="bi bi-people me-1"></i> Clientes
           </a>
         </li>
+        <li class="nav-item">
+          <a class="nav-link px-2" routerLink="/parcelas" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+            <i class="bi bi-calendar2-check me-1"></i> Parcelas
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link px-2" routerLink="/inadimplencia" routerLinkActive="active">
+            <i class="bi bi-exclamation-triangle me-1"></i> Inadimplência
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link px-2" routerLink="/relatorios" routerLinkActive="active">
+            <i class="bi bi-file-earmark-bar-graph me-1"></i> Relatórios
+          </a>
+        </li>
       </ul>
-      <div class="d-flex align-items-center text-white small">
+      <div class="d-none d-md-flex align-items-center text-white small">
         <span class="badge bg-light text-primary py-2 px-3 fw-semibold">
           <i class="bi bi-database-check me-1"></i> Modo Mock Ativo
         </span>

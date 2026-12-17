@@ -1,6 +1,15 @@
 # MkCreditoApp
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.0.3.
+This project uses [Angular](https://angular.dev/) and Angular CLI 22.
+
+## Funcionalidades
+
+- Painel geral com indicadores de clientes, propostas aprovadas e parcelas vencidas.
+- Gestão de parcelas com registro de pagamentos e visão de inadimplência.
+- Relatórios de crédito, clientes e recebimentos com filtros e exportação CSV.
+- Exportação PDF pela opção “Salvar como PDF” da janela de impressão do navegador.
+
+Os dados financeiros desta versão são mocks locais e servem para demonstração; alterações nos pagamentos não são persistidas após recarregar a aplicação.
 
 ## Development server
 
